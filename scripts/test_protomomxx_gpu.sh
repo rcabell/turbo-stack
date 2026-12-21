@@ -104,7 +104,7 @@ echo "[gpu-smoketest] nvcc:  $(command -v nvcc)"
 echo "[gpu-smoketest] nvc++: $NVCXX"
 echo "[gpu-smoketest] mpicc: $(command -v mpicc)"
 echo "[gpu-smoketest] MPI include flags for CUDA sources: ${MPI_CUDA_FLAGS:-<none found>}"
-nvidia-smi || echo "[gpu-smoketest] warning: nvidia-smi failed -- is a GPU visible to this process?"
+nvidia-smi || { echo "Error: nvidia-smi failed -- no GPU visible to this process. AMReX's CUDA_ARCH=Auto detection and the double_gyre run both need one." >&2; exit 1; }
 
 PARALLEL_ARGS=()
 [[ -n "$PARALLEL" ]] && PARALLEL_ARGS=(--parallel "$PARALLEL")

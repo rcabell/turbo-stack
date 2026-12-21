@@ -98,7 +98,8 @@ jobs:
 
       - name: Runner / GPU / toolchain facts
         run: |
-          nvidia-smi || echo "::warning::nvidia-smi failed -- GPU may not be visible to this container"
+          gpu_ok=true
+          nvidia-smi || { echo "::error::nvidia-smi failed -- no GPU visible to this container"; gpu_ok=false; }
           echo
           echo "CC=${CC:-<unset>}  CXX=${CXX:-<unset>}  FC=${FC:-<unset>}"
           command -v nvcc    && nvcc --version
@@ -107,6 +108,7 @@ jobs:
           command -v mpicc   && mpicc -show
           echo "nproc: $(nproc)"
           df -h .
+          [[ "$gpu_ok" == true ]] || exit 1
 
       - name: Build + run protoMOMxx GPU smoketest
         run: scripts/test_protomomxx_gpu.sh --parallel 4
