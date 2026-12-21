@@ -96,19 +96,13 @@ jobs:
         run: |
           git submodule update --init --recursive -- submodules/amrex submodules/protoMOMxx
 
-      - name: Runner / GPU / toolchain facts
+      - name: Runner facts
+        # Toolchain versions, nvidia-smi and the GPU check itself are the
+        # script's job (scripts/test_protomomxx_gpu.sh), not duplicated here,
+        # since that script is also run by hand outside this workflow.
         run: |
-          gpu_ok=true
-          nvidia-smi || { echo "::error::nvidia-smi failed -- no GPU visible to this container"; gpu_ok=false; }
-          echo
-          echo "CC=${CC:-<unset>}  CXX=${CXX:-<unset>}  FC=${FC:-<unset>}"
-          command -v nvcc    && nvcc --version
-          command -v nvc++   && nvc++ --version
-          command -v nvfortran && nvfortran --version
-          command -v mpicc   && mpicc -show
           echo "nproc: $(nproc)"
           df -h .
-          [[ "$gpu_ok" == true ]] || exit 1
 
       - name: Build + run protoMOMxx GPU smoketest
         run: scripts/test_protomomxx_gpu.sh --parallel 4

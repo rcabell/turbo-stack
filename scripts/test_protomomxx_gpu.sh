@@ -100,9 +100,15 @@ NVCXX=$(command -v nvc++) || { echo "Error: nvc++ not found on PATH" >&2; exit 1
 # wrapper magic isn't visible to `-show` the same way.)
 MPI_CUDA_FLAGS=$(mpicc -show 2>/dev/null | tr ' ' '\n' | grep '^-I' | paste -sd' ' -) || true
 
-echo "[gpu-smoketest] nvcc:  $(command -v nvcc)"
-echo "[gpu-smoketest] nvc++: $NVCXX"
+# The toolchain/GPU facts a caller needs to debug a failure live here, not in
+# any CI workflow that invokes this script, so this is the one place they get
+# printed -- this script is also run by hand (see the header comment).
+echo "[gpu-smoketest] CC=${CC:-<unset>}  CXX=${CXX:-<unset>}  FC=${FC:-<unset>}"
+nvcc --version
+"$NVCXX" --version
+command -v nvfortran >/dev/null 2>&1 && nvfortran --version
 echo "[gpu-smoketest] mpicc: $(command -v mpicc)"
+mpicc -show
 echo "[gpu-smoketest] MPI include flags for CUDA sources: ${MPI_CUDA_FLAGS:-<none found>}"
 nvidia-smi || { echo "Error: nvidia-smi failed -- no GPU visible to this process. AMReX's CUDA_ARCH=Auto detection and the double_gyre run both need one." >&2; exit 1; }
 
