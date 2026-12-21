@@ -3,7 +3,7 @@
 # Standalone lane: exercises protoMOMxx's own full solo-driver executable
 # built with -DPROTOMOM_CUDA=ON against an AMReX built with
 # -DAMReX_GPU_BACKEND=CUDA, the same combination that was hand-verified on an
-# NCAR Casper A100 node this session (see cuda_build_fixes_summary.md). This
+# NCAR Casper A100 node this session. This
 # does NOT go through turbo-stack's own TIM-backend pipeline
 # (build_turbo_stack.sh / scripts/lib/common.sh's turbo_build_amrex /
 # turbo_build_protomomxx), which build a CPU-only, KERNELS_ONLY protoMOMxx for
@@ -59,8 +59,8 @@ jobs:
     # Healthy run is a from-scratch AMReX+protoMOMxx CUDA build (~15-20 min on
     # an A100 from the Casper timing) plus one short double_gyre run. Capped
     # well above that for a cold cache, not so high that a stuck device link
-    # (see cuda_build_fixes_summary.md for how opaque nvlink failures can hang
-    # rather than error) burns the runner for hours.
+    # (opaque nvlink failures can hang rather than error) burns the runner
+    # for hours.
     timeout-minutes: 90
     defaults:
       run:
@@ -80,10 +80,10 @@ jobs:
 
     steps:
       # Only the two submodules this lane actually needs, and protoMOMxx's own
-      # nested extern/TIM (protoMOMxx builds its bundled TIM by default; see
-      # cuda_build_fixes_summary.md for why that checkout needed its own CUDA
-      # CMake fix). A full recursive checkout would also pull MOM6/MARBL/FMS2/
-      # pFUnit, which nothing here builds.
+      # nested extern/TIM (protoMOMxx builds its bundled TIM by default, and
+      # that checkout needs its own CUDA CMake fix -- see protoMOMxx#53). A
+      # full recursive checkout would also pull MOM6/MARBL/FMS2/pFUnit, which
+      # nothing here builds.
       - name: Checkout (no submodules)
         uses: actions/checkout@v7
         with:
